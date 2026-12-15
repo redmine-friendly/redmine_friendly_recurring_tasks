@@ -1,0 +1,20 @@
+<div class="box tabular settings">
+  <p>
+    <label for="settings_enabled"><%= l(:frt_settings_enabled) %></label>
+    <%= hidden_field_tag 'settings[enabled]', '0', id: nil %>
+    <%= check_box_tag 'settings[enabled]', '1', %w[1 true].include?(settings['enabled'].to_s), id: 'settings_enabled' %>
+    <em class="info"><%= l(:frt_settings_enabled_info) %></em>
+  </p>
+  <p>
+    <label><%= l(:frt_settings_terminating) %></label>
+    <% selected = FriendlyRecurringTasks.terminating_status_ids(settings['terminating_status_ids']) %>
+    <%= hidden_field_tag 'settings[terminating_status_ids][]', '', id: nil %>
+    <% IssueStatus.where(is_closed: true).sorted.each do |status| %>
+      <label class="block">
+        <%= check_box_tag 'settings[terminating_status_ids][]', status.id, selected.include?(status.id), id: "settings_terminating_status_#{status.id}" %>
+        <%= status.name %>
+      </label>
+    <% end %>
+    <em class="info"><%= l(:frt_settings_terminating_info) %></em>
+  </p>
+</div>

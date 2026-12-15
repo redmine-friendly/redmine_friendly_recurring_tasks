@@ -1,0 +1,74 @@
+<% summary = FriendlyRecurringTasks.summary(rule) %>
+<% repeat_text =
+     if preview.nil?
+       l(:frt_close_notice_repeat_nodate, summary: summary)
+     elsif preview.last == :due
+       l(:frt_close_notice_repeat, summary: summary, date: format_date(preview.first))
+     else
+       l(:frt_close_notice_repeat_start, summary: summary, date: format_date(preview.first))
+     end %>
+<div class="frt-close-notice box" data-frt-close-notice="1" data-closed-ids="<%= closed_ids.join(',') %>" data-terminating-ids="<%= terminating_ids.join(',') %>" data-status-select="issue_status_id" data-already-closed="<%= already_closed ? '1' : '0' %>">
+  <p class="frt-close-summary" data-frt-close-summary="1"<%= ' style="display:none"'.html_safe unless already_closed %>><%= l(:frt_close_notice_summary, summary: summary) %></p>
+  <p class="frt-close-repeat" data-frt-close-repeat="1"<%= ' style="display:none"'.html_safe if already_closed %>><%= repeat_text %></p>
+  <p class="frt-close-terminate" data-frt-close-terminate="1" data-template="<%= l(:frt_close_notice_terminate, status: '%s') %>" style="display:none"></p>
+  <% if can_stop %>
+    <p class="frt-close-stop">
+      <label>
+        <%= check_box_tag 'friendly_recurrence[stop]', '1', stop_checked, id: 'friendly_recurrence_stop' %>
+        <%= l(:frt_stop_repeating) %>
+      </label>
+    </p>
+  <% end %>
+</div>
+<%= javascript_tag <<~JS %>
+  (function () {
+    var box = document.querySelector('[data-frt-close-notice]');
+    if (!box) { return; }
+    var selectId = box.getAttribute('data-status-select');
+    var closed = box.getAttribute('data-closed-ids').split(',');
+    var terminating = box.getAttribute('data-terminating-ids').split(',');
+    var alreadyClosed = box.getAttribute('data-already-closed') === '1';
+    var repeat = box.querySelector('[data-frt-close-repeat]');
+    var terminate = box.querySelector('[data-frt-close-terminate]');
+    var stop = box.querySelector('#friendly_recurrence_stop');
+    var stopRow = box.querySelector('.frt-close-stop');
+    function show(visible, allowStop) {
+      box.style.display = visible ? '' : 'none';
+      if (stop) { stop.disabled = !(visible && allowStop); }
+      if (stopRow) { stopRow.style.display = allowStop ? '' : 'none'; }
+    }
+    var attrs = document.getElementById('all_attributes');
+    if (attrs && attrs.parentNode) { attrs.parentNode.insertBefore(box, attrs.nextSibling); }
+    function sync() {
+      if (alreadyClosed) { show(true, true); return; }
+      var select = document.getElementById(selectId);
+      if (!select) { show(true, true); return; }
+      var value = select.value;
+      var option = select.options[select.selectedIndex];
+      var name = option ? option.text : '';
+      if (terminating.indexOf(value) !== -1) {
+        terminate.textContent = terminate.getAttribute('data-template').replace('%s', function () { return name; });
+        terminate.style.display = '';
+        repeat.style.display = 'none';
+        show(true, false);
+      } else if (closed.indexOf(value) !== -1) {
+        terminate.style.display = 'none';
+        repeat.style.display = '';
+        show(true, true);
+      } else {
+        show(false, false);
+      }
+    }
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === selectId) { sync(); }
+    });
+    if (window.jQuery) {
+      jQuery(document).on('change', '#' + selectId, sync);
+      jQuery(document).ajaxComplete(sync);
+    }
+    if (attrs && window.MutationObserver) {
+      new MutationObserver(sync).observe(attrs, { childList: true, subtree: true });
+    }
+    sync();
+  })();
+JS

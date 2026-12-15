@@ -1,0 +1,28 @@
+<% raw = params[:friendly_recurrence] %>
+<% raw = nil unless raw.is_a?(ActionController::Parameters) %>
+<% mode = raw ? raw[:mode].to_s : (rule ? rule.mode : FriendlyRecurringTasks::NONE) %>
+<% mode = FriendlyRecurringTasks::NONE unless FriendlyRecurringTasks::MODES.include?(mode) %>
+<% every = raw ? raw[:every].to_s : (rule && rule.custom? ? rule.every.to_s : '1') %>
+<% unit = raw ? raw[:unit].to_s : (rule && rule.custom? ? rule.unit : 'weeks') %>
+<div class="frt-field" data-frt-field="1">
+  <p>
+    <label for="friendly_recurrence_mode"><%= l(:frt_label_repeat) %></label>
+    <%= select_tag 'friendly_recurrence[mode]', options_for_select(FriendlyRecurringTasks.mode_options, mode), id: 'friendly_recurrence_mode' %>
+    <span class="frt-custom" data-frt-custom="1"<%= ' style="display:none"'.html_safe unless mode == 'custom' %>>
+      <%= l(:frt_label_every) %>
+      <%= number_field_tag 'friendly_recurrence[every]', every, id: 'friendly_recurrence_every', min: 1, max: 999, style: 'width:4em' %>
+      <%= select_tag 'friendly_recurrence[unit]', options_for_select(FriendlyRecurringTasks.unit_options, unit), id: 'friendly_recurrence_unit' %>
+    </span>
+  </p>
+</div>
+<%= javascript_tag <<~JS %>
+  (function () {
+    var field = document.querySelector('[data-frt-field]');
+    if (!field) { return; }
+    var mode = field.querySelector('#friendly_recurrence_mode');
+    var custom = field.querySelector('[data-frt-custom]');
+    function sync() { custom.style.display = mode.value === 'custom' ? '' : 'none'; }
+    mode.addEventListener('change', sync);
+    sync();
+  })();
+JS

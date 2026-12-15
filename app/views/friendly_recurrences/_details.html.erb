@@ -1,0 +1,44 @@
+<% rows = [] %>
+<% stop_link = can_stop ? link_to(l(:frt_stop_link), friendly_recurrence_stop_path(rule.issue_id), method: :post, data: { confirm: l(:frt_stop_confirm) }, class: 'frt-stop-link icon icon-del') : nil %>
+<% if rule %>
+  <% value = FriendlyRecurringTasks.summary(rule) %>
+  <% value = safe_join([value, stop_link], ' ') if stop_link %>
+  <% rows << [:'frt-recurrence', l(:frt_label_recurrence), value] %>
+<% end %>
+<% if next_issue %>
+  <% rows << [:'frt-next', l(:frt_label_next_occurrence), link_to_issue(next_issue, subject: false)] %>
+<% end %>
+<% if previous_issue %>
+  <% rows << [:'frt-previous', l(:frt_label_previous_occurrence), link_to_issue(previous_issue, subject: false)] %>
+<% end %>
+<% badge = nil %>
+<% if rule %>
+  <% badge = l(:frt_badge, text: FriendlyRecurringTasks.summary(rule)) %>
+<% elsif next_issue %>
+  <% badge = l(:frt_badge, text: "##{next_issue.id}") %>
+<% end %>
+<% if rows.any? %>
+<div class="frt-attributes">
+  <% rows.each do |css, label, value| %>
+    <div class="attribute <%= css %>">
+      <div class="label"><%= label %>:</div>
+      <div class="value"><%= value %></div>
+    </div>
+  <% end %>
+  <% if rule && rule.last_error.present? %>
+    <p class="frt-failed warning"><%= l(:frt_show_failed, error: rule.last_error) %></p>
+  <% end %>
+</div>
+<% end %>
+<% if badge %>
+<span class="frt-badge" data-frt-badge="1" hidden><% if rule %><%= badge %><% if stop_link %> <%= link_to "\u00D7", friendly_recurrence_stop_path(rule.issue_id), method: :post, data: { confirm: l(:frt_stop_confirm) }, class: 'frt-badge-stop', title: l(:frt_stop_link) %><% end %><% else %><%= link_to badge, issue_path(next_issue) %><% end %></span>
+<%= javascript_tag <<~JS %>
+  (function () {
+    var badge = document.querySelector('[data-frt-badge]');
+    var target = document.querySelector('div.subject h3');
+    if (!badge || !target) { return; }
+    badge.removeAttribute('hidden');
+    target.parentNode.insertBefore(badge, target.nextSibling);
+  })();
+JS
+<% end %>

@@ -1,6 +1,17 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/redmine-friendly/brand/main/assets/logos/logo-dark.svg">
+  <img alt="Redmine Friendly" src="https://raw.githubusercontent.com/redmine-friendly/brand/main/assets/logos/logo-light.svg" width="260">
+</picture>
+
 # Redmine Friendly Recurring Tasks
 
-Recurring issues for Redmine 6. Set "Repeat: weekly" on an issue, and when the issue is closed the next occurrence is created automatically with a shifted due date. There is no cron job and no scheduler: closing the issue is the trigger. It works on its own; no other plugin is required.
+Recurring issues for Redmine 6: closing an issue creates the next occurrence with a shifted due date.
+
+[![Release](https://img.shields.io/github/v/release/redmine-friendly/redmine_friendly_recurring_tasks?color=C93630)](https://github.com/redmine-friendly/redmine_friendly_recurring_tasks/releases/latest)
+![Redmine 6.0 or newer](https://img.shields.io/badge/Redmine-6.0%2B-142B49)
+[![License: GPL-2.0](https://img.shields.io/github/license/redmine-friendly/redmine_friendly_recurring_tasks?color=52647A)](LICENSE)
+
+Set "Repeat: weekly" on an issue, and when the issue is closed the next occurrence is created automatically. There is no cron job and no scheduler: closing the issue is the trigger. It works on its own; no other plugin is required.
 
 ## How it works
 
@@ -52,7 +63,7 @@ The plugin is enabled right after installation and adds no role permissions. Who
 1. Open or create an issue and choose a value in the **Repeat** field.
 2. Close the issue: the next occurrence appears with the shifted due date.
 
-## Settings
+## Configuration
 
 Administration > Plugins > Redmine Friendly Recurring Tasks > Configure:
 
@@ -61,11 +72,11 @@ Administration > Plugins > Redmine Friendly Recurring Tasks > Configure:
 | `enabled` | on | Master switch. When off, the Repeat field is hidden, its values are ignored and nothing is created on close. Saved rules stay in the database; an issue closed while the plugin is off keeps its rule, and the next occurrence is created after it is reopened and closed with the plugin on. |
 | `terminating_status_ids` | closed statuses named Rejected | Closing with one of these statuses ends the recurrence. An empty selection means no status ends it. |
 
-## Upgrading
+## Upgrade
 
 Replace the plugin directory with the new version, run the migration command from the installation steps again and restart Redmine. Read `CHANGELOG.md` first.
 
-## Uninstalling
+## Uninstallation
 
 1. Remove the plugin's tables (this deletes the rules and the history of occurrences; the issues stay):
 
@@ -75,6 +86,13 @@ Replace the plugin directory with the new version, run the migration command fro
 
 2. Delete `plugins/redmine_friendly_recurring_tasks` and restart Redmine.
 
+## Related projects
+
+- [Redmine Friendly Support](https://github.com/redmine-friendly/redmine_friendly_support): with the theme, offers the repeat rule in the quick issue popup.
+- [Redmine Friendly Theme](https://github.com/redmine-friendly/redmine_friendly_theme): the theme of the same family.
+
+None of them is required: the plugin works on its own and with any theme.
+
 ## Development
 
 Run the test suite from `REDMINE_ROOT` against a test database:
@@ -83,6 +101,14 @@ Run the test suite from `REDMINE_ROOT` against a test database:
 bundle exec rake redmine:plugins:test NAME=redmine_friendly_recurring_tasks RAILS_ENV=test
 ```
 
+## Contributing
+
+Bug reports and ideas are welcome in [issues](https://github.com/redmine-friendly/redmine_friendly_recurring_tasks/issues). Please read the [contributing guide](https://github.com/redmine-friendly/.github/blob/main/CONTRIBUTING.md) first.
+
 ## License
 
 GNU General Public License v2, see `LICENSE`. Copyright notice in `NOTICE`.
+
+---
+
+Part of the [Redmine Friendly](https://github.com/redmine-friendly) ecosystem.

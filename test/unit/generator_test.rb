@@ -216,7 +216,7 @@ class GeneratorTest < ActiveSupport::TestCase
   def test_checklist_is_not_copied_without_checklist_permission
     skip 'redmine_friendly_checklists not installed' unless Redmine::Plugin.installed?(:redmine_friendly_checklists)
     issue = recurring_issue
-    issue.friendly_checklist_items.create!(subject: 'step', position: 1)
+    issue.friendly_checklist_items.create!(subject: 'step', position: 1, is_done: true)
     assert_difference 'Issue.count', 1 do
       close!(issue.reload)
     end

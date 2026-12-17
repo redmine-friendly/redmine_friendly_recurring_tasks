@@ -1,5 +1,5 @@
 <% rows = [] %>
-<% stop_link = can_stop ? link_to(l(:frt_stop_link), friendly_recurrence_stop_path(rule.issue_id), method: :post, data: { confirm: l(:frt_stop_confirm) }, class: 'frt-stop-link icon icon-del') : nil %>
+<% stop_link = can_stop ? link_to(sprite_icon('del', l(:frt_stop_link)), friendly_recurrence_stop_path(rule.issue_id), method: :post, data: { confirm: l(:frt_stop_confirm) }, class: 'frt-stop-link icon icon-del') : nil %>
 <% if rule %>
   <% value = FriendlyRecurringTasks.summary(rule) %>
   <% value = safe_join([value, stop_link], ' ') if stop_link %>

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-17
+
+### Fixed
+- The icon of the "Stop repeating" link is visible on Redmine 7.0.
+
 ## [0.2.0] - 2026-10-14
 
 ### Added

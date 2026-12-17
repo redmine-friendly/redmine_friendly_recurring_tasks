@@ -11,6 +11,8 @@ Recurring issues for Redmine 6: closing an issue creates the next occurrence wit
 ![Redmine 6.0 or newer](https://img.shields.io/badge/Redmine-6.0%2B-142B49)
 [![License: GPL-2.0](https://img.shields.io/github/license/redmine-friendly/redmine_friendly_recurring_tasks?color=52647A)](LICENSE)
 
+**[Documentation](https://redmine-friendly.github.io/recurring-tasks/)**: installation, usage and settings with screenshots.
+
 Set "Repeat: weekly" on an issue, and when the issue is closed the next occurrence is created automatically. There is no cron job and no scheduler: closing the issue is the trigger. It works on its own; no other plugin is required.
 
 ![Issue that repeats weekly, with the rule next to the subject and a Stop repeating link](https://raw.githubusercontent.com/redmine-friendly/redmine_friendly_recurring_tasks/main/docs/images/recurring-issue.png)
